@@ -1,4 +1,5 @@
 import User from "../Schema/User.js";
+import toSearchRegex from "../utils/searchRegex.js";
 
 // Tìm kiếm người dùng
 export const searchUsers = async (req, res) => {
@@ -6,8 +7,10 @@ export const searchUsers = async (req, res) => {
     const { query } = req.body;
     const maxLimit = 50;
 
+    const regex = toSearchRegex(query);
+
     const users = await User.find({
-      "personal_info.username": new RegExp(query, "i"),
+      $or: [{ "personal_info.username": regex }, { "personal_info.fullname": regex }],
     })
       .limit(maxLimit)
       .select("personal_info.fullname personal_info.username personal_info.profile_img -_id");

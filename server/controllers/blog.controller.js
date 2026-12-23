@@ -2,6 +2,7 @@ import User from "../Schema/User.js";
 import Blog from "../Schema/Blog.js";
 import Notification from "../Schema/Notification.js";
 import Comment from "../Schema/Comment.js";
+import toSearchRegex from "../utils/searchRegex.js";
 
 import slugify from "../utils/slugify.js"; // Sử dụng slugify để tạo blog_id từ title
 
@@ -117,7 +118,7 @@ export const searchBlogs = async (req, res) => {
     if (tag) {
       findQuery = { tags: tag, draft: false, blog_id: { $ne: eliminate_blog } };
     } else if (query) {
-      findQuery = { draft: false, title: new RegExp(query, "i") };
+      findQuery = { draft: false, title: toSearchRegex(query) };
     } else if (author) {
       findQuery = { draft: false, author };
     }
@@ -148,7 +149,7 @@ export const searchBlogsCount = async (req, res) => {
     let findQuery;
 
     /*
-      new RegExp(query, "i") tạo ra một biểu thức chính quy (regular expression) trong JavaScript.
+      toSearchRegex(query) (utils/searchRegex.js) tạo ra một biểu thức chính quy (regular expression) trong JavaScript.
       query là chuỗi mà bạn muốn tìm.
       "i" là flag (cờ) cho biết tìm không phân biệt chữ hoa chữ thường (case-insensitive).
     */
@@ -156,7 +157,7 @@ export const searchBlogsCount = async (req, res) => {
     if (tag) {
       findQuery = { tags: tag, draft: false };
     } else if (query) {
-      findQuery = { draft: false, title: new RegExp(query, "i") };
+      findQuery = { draft: false, title: toSearchRegex(query) };
     } else if (author) {
       findQuery = { draft: false, author };
     }
@@ -397,7 +398,7 @@ export const userWrittenBlogs = async (req, res) => {
   let findQuery = {
     author: user_id,
     draft: draft === true ? true : false,
-    ...(query ? { title: new RegExp(query, "i") } : {}), // chỉ thêm khi có query
+    ...(query ? { title: toSearchRegex(query) } : {}), // chỉ thêm khi có query
   };
 
   try {
@@ -425,7 +426,7 @@ export const userWrittenBlogsCount = async (req, res) => {
     let findQuery = {
       author: user_id,
       draft: draft === true ? true : false,
-      ...(query ? { title: new RegExp(query, "i") } : {}), // chỉ thêm khi có query
+      ...(query ? { title: toSearchRegex(query) } : {}), // chỉ thêm khi có query
     };
 
     const count = await Blog.countDocuments(findQuery);

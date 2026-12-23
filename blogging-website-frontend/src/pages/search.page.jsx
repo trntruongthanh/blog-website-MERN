@@ -24,7 +24,7 @@ const SearchPage = () => {
 
   const [loadError, setLoadError] = useState(false);
 
-  let route = [`Search Results from "${query}"`, "Accounts Matched"];
+  const route = ["Posts", "People"];
 
   // ====================================================================================
 
@@ -32,7 +32,7 @@ const SearchPage = () => {
     try {
       const { data } = await axios.post(
         import.meta.env.VITE_SERVER_DOMAIN + "/search-blogs",
-        { query, page }
+        { query, page, limit: 6 }
       );
 
       let formattedData = await filterPaginationData({
@@ -123,7 +123,14 @@ const SearchPage = () => {
   return (
     <section className="h-cover flex justify-center gap-10">
       <div className="w-full min-w-0">
-        <InPageNavigation routes={route} defaultHidden={["Accounts Matched"]}>
+        <h1 className="text-3xl font-bold leading-tight tracking-tight break-words mt-3">
+          Results for “{query}”
+        </h1>
+        <p className="text-dark-grey mt-1 mb-5 min-h-5">
+          {blogs && `${blogs.totalDocs} ${blogs.totalDocs === 1 ? "post" : "posts"} found`}
+        </p>
+
+        <InPageNavigation routes={route} defaultHidden={["People"]}>
           <>
             {blogs === null ? (
               loadError ? <ErrorMessage onRetry={loadPage} /> : <BlogListSkeleton />
@@ -141,7 +148,7 @@ const SearchPage = () => {
                 })}
               </div>
             ) : (
-              <NoDataMessage message="No matching blogs" />
+              <NoDataMessage message="No posts match. Try a shorter or different word." />
             )}
 
             <LoadMoreDataBtn state={blogs} fetchDataFunc={searchBlogs} />
@@ -153,7 +160,7 @@ const SearchPage = () => {
 
       <div className="w-[280px] lg:w-[340px] shrink-0 pt-3 max-md:hidden">
         <h1 className="font-semibold text-xl mb-6 flex gap-2">
-          User related to search <UserIcon />{" "}
+          People <UserIcon />
         </h1>
         <UserCardWrapper data={users} />
       </div>
