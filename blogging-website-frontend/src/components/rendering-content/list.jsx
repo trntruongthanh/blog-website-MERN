@@ -20,7 +20,7 @@ const List = ({ items, style }) => {
       {items.map((listItem, index) => (
         <li
           key={index}
-          className="my-4"
+          className="my-2 pl-1 marker:text-dark-grey"
           dangerouslySetInnerHTML={{ __html: listItem.content }}
         />
       ))}

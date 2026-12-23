@@ -3,7 +3,8 @@ import clsx from "clsx";
 import { useEffect, useState } from "react";
 
 import AnimationWrapper from "../common/page-animation";
-import Loader from "../components/loader.component";
+import { BlogListSkeleton, TrendingSkeleton } from "../components/skeleton.component";
+import ErrorMessage from "../components/error-message.component";
 
 import { ArrowUpIcon } from "../Icons";
 
@@ -15,8 +16,6 @@ import NoDataMessage from "../components/nodata.component";
 import filterPaginationData from "../common/filter-pagination-data";
 import LoadMoreDataBtn from "../components/load-more.component";
 
-import { useTheme } from "@/hooks/useTheme";
-
 const HomePage = () => {
   const [blogs, setBlogs] = useState(null);
 
@@ -24,7 +23,7 @@ const HomePage = () => {
 
   const [pageState, setPageState] = useState("home"); // quản lý tags
 
-  const { theme, setTheme } = useTheme();
+  const [loadError, setLoadError] = useState(false); // tải danh sách thất bại → hiện nút thử lại
 
   const NAV_ROUTES = [pageState, "trending blogs"];
 
@@ -65,6 +64,7 @@ const HomePage = () => {
       setBlogs(formattedData);
     } catch (error) {
       console.error("Error fetching latest blogs:", error);
+      setLoadError(true);
     }
   };
 
@@ -108,6 +108,7 @@ const HomePage = () => {
       setBlogs(formattedData);
     } catch (error) {
       console.error("Error fetching blogs by category:", error);
+      setLoadError(true);
     }
   };
 
@@ -120,7 +121,9 @@ const HomePage = () => {
     Điều kiện !trendingBlogs trở thành false, không gọi lại API nữa 
   */
 
-  useEffect(() => {
+  const loadPage = () => {
+    setLoadError(false);
+
     if (pageState === "home") {
       fetchLatestBlogs({ page: 1 });
     } else {
@@ -130,13 +133,16 @@ const HomePage = () => {
     if (!trendingBlogs) {
       fetchTrendingBlogs();
     }
+  };
+
+  useEffect(() => {
+    loadPage();
   }, [pageState]);
 
   // =====================================================================================
 
   /*
-  - Lấy **tên category** từ nội dung nút mà người dùng vừa bấm (`Button`).
-  - `.toLowerCase()` để đảm bảo thống nhất định dạng với `pageState`
+  - Nhận **tên category** của nút mà người dùng vừa bấm.
     Reset lại blogs về null để hiển thị component <Loader /> trong khi đang fetch data mới.
   
     
@@ -146,9 +152,7 @@ const HomePage = () => {
 
     Nếu chọn một category mới, cập nhật pageState để useEffect biết và gọi fetchBlogByCategory.
   */
-  const loadBlogByCategory = (event) => {
-    let category = event.target.innerText.toLowerCase(); // Nó là thuộc tính DOM dùng để lấy ra nội dung hiển thị (text) bên trong một phần tử HTML.
-
+  const loadBlogByCategory = (category) => {
     setBlogs(null);
 
     if (pageState === category) {
@@ -159,10 +163,25 @@ const HomePage = () => {
     setPageState(category);
   };
 
+  // Dùng chung cho sidebar (desktop) và hàng cuộn ngang (mobile)
+  const categoryButtons = categories.map((category) => (
+    <Button
+      onClick={() => loadBlogByCategory(category)}
+      key={category}
+      className={clsx("tag", pageState === category && "!bg-black text-white")}
+    >
+      {category}
+    </Button>
+  ));
+
   return (
     <AnimationWrapper>
-      <section className="h-cover flex justify-center gap-10">
-        <div className="w-full">
+      <section className="h-cover flex justify-center gap-10 lg:gap-14">
+        <div className="w-full min-w-0">
+          <div className="md:hidden flex gap-2 overflow-x-auto p-1 -mx-1 mb-2 [scrollbar-width:none]">
+            {categoryButtons}
+          </div>
+
           <InPageNavigation  routes={NAV_ROUTES} defaultHidden={["trending blogs"]}>
             {/* latest blogs */}
             {/* → là cú pháp đúng vì:
@@ -171,15 +190,18 @@ const HomePage = () => {
               .length là chiều dài của mảng results */}
             <>
               {blogs === null ? (
-                <Loader />
+                loadError ? <ErrorMessage onRetry={loadPage} /> : <BlogListSkeleton />
               ) : blogs.results.length ? (
                 blogs.results.map((blog, index) => {
                   return (
                     <AnimationWrapper
-                      transition={{ duration: 0.6, delay: index * 0.1 }}
+                      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
                       key={index}
                     >
-                      <BlogPostCard data={blog} />
+                      <BlogPostCard
+                        data={blog}
+                        featured={pageState === "home" && index === 0 && !!blog.banner}
+                      />
                     </AnimationWrapper>
                   );
                 })
@@ -196,12 +218,12 @@ const HomePage = () => {
             {/* trending blogs */}
             <>
               {trendingBlogs === null ? (
-                <Loader />
+                loadError ? <ErrorMessage onRetry={loadPage} /> : <TrendingSkeleton />
               ) : trendingBlogs.length ? (
                 trendingBlogs.map((trendingBlog, index) => {
                   return (
                     <AnimationWrapper
-                      transition={{ duration: 0.6, delay: index * 0.1 }}
+                      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
                       key={index}
                     >
                       <MinimalBlogPost data={trendingBlog} index={index} />
@@ -216,44 +238,28 @@ const HomePage = () => {
         </div>
 
         {/* filters and trending blogs */}
-        <div className="min-w-[40%] lg:min-w-[400px] max-w-min border-l border-grey pl-8 pt-3 max-md:hidden">
-          <div className="flex flex-col gap-10">
+        <div className="w-[280px] lg:w-[340px] shrink-0 border-l border-grey pl-8 pt-3 max-md:hidden">
+          <div className="flex flex-col gap-10 sticky top-[104px]">
             <div>
-              <h1 className="font-medium text-xl mb-8">Stories form all interests</h1>
+              <h1 className="font-semibold text-xl mb-5">Stories from all interests</h1>
 
-              <div className="flex gap-3 flex-wrap">
-                {categories.map((category, index) => {
-                  return (
-                    <Button
-                      onClick={loadBlogByCategory}
-                      key={index}
-                      className={clsx(
-                        "tag",
-                        theme === "dark" && "hover:bg-slate-600",
-                        pageState === category && "bg-black text-white"
-                      )}
-                    >
-                      {category}
-                    </Button>
-                  );
-                })}
-              </div>
+              <div className="flex gap-2 flex-wrap">{categoryButtons}</div>
             </div>
 
             {/* trending Grow up  */}
             <div>
-              <h1 className="flex font-medium text-xl mb-8 mt-8">
+              <h1 className="flex font-semibold text-xl mb-6">
                 Trending <ArrowUpIcon className="ml-1" />{" "}
               </h1>
 
               <>
                 {trendingBlogs === null ? (
-                  <Loader />
+                  loadError ? <NoDataMessage message="Unavailable right now" /> : <TrendingSkeleton />
                 ) : trendingBlogs.length ? (
                   trendingBlogs.map((trendingBlog, index) => {
                     return (
                       <AnimationWrapper
-                        transition={{ duration: 0.6, delay: index * 0.1 }}
+                        transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
                         key={index}
                       >
                         <MinimalBlogPost data={trendingBlog} index={index} />

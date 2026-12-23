@@ -1,25 +1,15 @@
-import { useTheme } from "@/hooks/useTheme";
-import clsx from "clsx";
-
+// Editor cho phép định dạng chữ trong quote (inlineToolbar) nên nội dung là HTML, giống paragraph
 const Quote = ({ quote, caption }) => {
-  const { theme, setTheme } = useTheme();
-
   return (
-    <div
-      className={clsx(
-        "bg-lavender p-3 pl-5 border-l-4 border-purple",
-        theme === "dark" && "bg-slate-600 border-slate-300"
-      )}
-    >
-      <p>{quote}</p>
-      {caption.length ? (
-        <p className={clsx("w-full text-purple text-base italic", theme === "dark" && "text-gray-300")}>
-          {caption}
-        </p>
-      ) : (
-        ""
-      )}
-    </div>
+    <blockquote className="border-l-4 border-purple pl-5 py-1">
+      <p className="italic" dangerouslySetInnerHTML={{ __html: quote }} />
+      {caption?.length ? (
+        <p
+          className="text-dark-grey text-base md:text-xl mt-2"
+          dangerouslySetInnerHTML={{ __html: caption }}
+        />
+      ) : null}
+    </blockquote>
   );
 };
 

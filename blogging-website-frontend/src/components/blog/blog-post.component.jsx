@@ -1,7 +1,8 @@
+import clsx from "clsx";
 import { Link } from "react-router-dom";
 
 import { LikeIcon } from "@/Icons";
-import { formatTimeAgo } from "@/common/date";
+import { formatCardDate } from "@/common/date";
 
 /*
   sm	≥ 640px	điện thoại lớn / tablet đứng
@@ -21,7 +22,8 @@ import { formatTimeAgo } from "@/common/date";
   not all and (min-width: 640px) ≈ (max-width: 639.98px)
 */
 
-const BlogPostCard = ({ data }) => {
+// featured: bài nổi bật đầu trang chủ, ảnh lớn nằm trên và tiêu đề to hơn
+const BlogPostCard = ({ data, featured = false }) => {
   const {
     tags,
     title,
@@ -38,38 +40,67 @@ const BlogPostCard = ({ data }) => {
   return (
     <Link
       to={`/blog/${id}`}
-      className="flex gap-8 items-center border-b border-grey pb-5 mb-5"
+      className={clsx(
+        "group flex border-b border-grey py-6",
+        featured ? "flex-col-reverse gap-5 pt-0" : "gap-5 sm:gap-8 items-center"
+      )}
     >
-      <div className="w-full">
-        <div className="flex gap-2 items-center mb-4">
-          <img src={profile_img} className="w-6 h-6 rounded-full overflow-hidden shrink-0" />
-          <p className="line-clamp-1">
-            {fullname} @{username}
+      <div className="w-full min-w-0">
+        <div className="flex gap-2 items-center mb-3 text-dark-grey">
+          <img src={profile_img} alt="" className="w-6 h-6 rounded-full shrink-0" />
+          <p className="line-clamp-1 text-black" title={"@" + username}>
+            {fullname}
           </p>
-          <p className="min-w-fit">{formatTimeAgo(publishedAt)}</p>
+          <span aria-hidden="true">·</span>
+          <p className="shrink-0">{formatCardDate(publishedAt)}</p>
         </div>
 
-        <h1 className="blog-title mb-2">{title}</h1>
+        <h1
+          className={clsx(
+            "blog-title group-hover:underline underline-offset-4 decoration-2 decoration-purple/50",
+            featured && "sm:text-3xl sm:leading-tight"
+          )}
+        >
+          {title}
+        </h1>
 
-        <p className="text-xl font-gelasio leading-7 max-sm:hidden md:max-[1100px]:hidden line-clamp-2">
-          {des}
-        </p>
+        {des && (
+          <p
+            className={clsx(
+              "text-xl leading-6 mt-2 text-dark-grey line-clamp-2",
+              !featured && "max-sm:hidden"
+            )}
+          >
+            {des}
+          </p>
+        )}
 
-        <div className="flex gap-4 mt-7">
-          <span className="btn-light py-1 px-4">{tags[0]}</span>
-          <span className="ml-4 flex items-center gap-2 text-dark-grey">
+        <div className="flex items-center gap-4 mt-4 text-dark-grey">
+          {tags[0] && <span className="bg-grey rounded-full py-1 px-3 capitalize">{tags[0]}</span>}
+          <span className="flex items-center gap-1.5">
             <LikeIcon className="w-4" />
             {total_likes}
           </span>
         </div>
       </div>
 
-      <div className="h-28 aspect-square bg-grey">
-        <img
-          className="w-full h-full aspect-square object-cover rounded"
-          src={banner}
-        />
-      </div>
+      {banner && (
+        <div
+          className={clsx(
+            "shrink-0 overflow-hidden bg-grey",
+            featured
+              ? "w-full aspect-video rounded-xl"
+              : "w-24 sm:w-44 md:w-28 lg:w-44 aspect-square sm:aspect-[4/3] rounded-lg"
+          )}
+        >
+          <img
+            className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+            src={banner}
+            alt=""
+            loading={featured ? "eager" : "lazy"}
+          />
+        </div>
+      )}
     </Link>
   );
 };

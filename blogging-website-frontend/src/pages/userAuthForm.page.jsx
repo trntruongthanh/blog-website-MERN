@@ -132,8 +132,8 @@ const UserAuthForm = ({ type }) => {
       <section className="h-cover flex items-center justify-center ">
         <Toaster />
 
-        <form ref={authForm} id="formElement" className="w-[80%] max-w-[400px]">
-          <h1 className="text-4xl font-gelasio capitalize text-center mb-24">
+        <form ref={authForm} id="formElement" className="w-full max-w-[400px]">
+          <h1 className="text-4xl font-gelasio font-bold leading-tight text-center mb-10">
             {type === "sign-in" ? "Welcome back" : "Join us today"}
           </h1>
 
@@ -164,35 +164,35 @@ const UserAuthForm = ({ type }) => {
           <button
             onClick={handleSubmit}
             type="submit"
-            className="btn-dark center mt-14"
+            className="btn-dark w-full mt-4"
           >
             {type.replace("-", " ")}
           </button>
 
-          <div className="relative w-full flex items-center gap-2 my-10 opacity-10 uppercase text-black font-bold">
-            <hr className="w-1/2 border-black" />
+          <div className="relative w-full flex items-center gap-2 my-6 text-dark-grey">
+            <hr className="w-1/2 border-grey" />
             <p>or</p>
-            <hr className="w-1/2 border-black" />
+            <hr className="w-1/2 border-grey" />
           </div>
 
           <button
             onClick={handleGoogleAuth}
-            className="btn-dark flex items-center justify-center gap-4 w-[90%] center"
+            className="btn-dark !bg-transparent !text-black border border-dark-grey/40 hover:!bg-grey flex items-center justify-center gap-4 w-full"
           >
-            <img src={images.google} className="w-5" />
+            <img src={images.google} alt="" className="w-5" />
             continue with google
           </button>
 
           {type === "sign-in" ? (
             <p className="mt-6 text-dark-grey text-xl text-center">
-              Don't have an account ?
+              Don't have an account?
               <Link to="/signup" className="underline text-black text-xl ml-1">
                 Join us today.
               </Link>
             </p>
           ) : (
             <p className="mt-6 text-dark-grey text-xl text-center">
-              Already a member ?
+              Already a member?
               <Link to="/signin" className="underline text-black text-xl ml-1">
                 Sign in here.
               </Link>

@@ -26,7 +26,7 @@ const UserNavigationPanel = () => {
 
   return (
     <AnimationWrapper className="absolute right-0 z-50" transition={{ duration: 0.2 }}>
-      <div className="bg-white absolute right-0 border border-grey w-60  duration-200">
+      <div className="bg-white absolute right-0 mt-2 border border-grey rounded-xl shadow-lg overflow-hidden w-60 duration-200">
         
         {/* Chỉ render Write nếu có isAdmin */}
         {isAdmin && (

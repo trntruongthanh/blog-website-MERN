@@ -2,7 +2,8 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { data, useParams } from "react-router-dom";
 
-import Loader from "../components/loader.component";
+import { BlogListSkeleton } from "../components/skeleton.component";
+import ErrorMessage from "../components/error-message.component";
 import AnimationWrapper from "../common/page-animation";
 
 import InPageNavigation from "../components/inpage-navigation.component";
@@ -20,6 +21,8 @@ const SearchPage = () => {
   let [blogs, setBlogs] = useState(null);
 
   let [users, setUsers] = useState(null);
+
+  const [loadError, setLoadError] = useState(false);
 
   let route = [`Search Results from "${query}"`, "Accounts Matched"];
 
@@ -50,6 +53,7 @@ const SearchPage = () => {
       setBlogs(formattedData);
     } catch (error) {
       console.error("Error fetching search blogs:", error);
+      setLoadError(true);
     }
   };
 
@@ -69,21 +73,27 @@ const SearchPage = () => {
       setUsers(users);
     } catch (error) {
       console.error("Error fetching users:", error);
+      setUsers([]);
     }
   };
 
-  useEffect(() => {
+  const loadPage = () => {
     if (!query) return;
 
     resetState();
 
     searchBlogs({ page: 1, create_new_arr: true });
     fetchUsers();
+  };
+
+  useEffect(() => {
+    loadPage();
   }, [query]);
 
   const resetState = () => {
     setBlogs(null);
     setUsers(null);
+    setLoadError(false);
   };
 
   //==========================================================================================
@@ -112,16 +122,16 @@ const SearchPage = () => {
 
   return (
     <section className="h-cover flex justify-center gap-10">
-      <div className="w-full">
+      <div className="w-full min-w-0">
         <InPageNavigation routes={route} defaultHidden={["Accounts Matched"]}>
           <>
             {blogs === null ? (
-              <Loader />
+              loadError ? <ErrorMessage onRetry={loadPage} /> : <BlogListSkeleton />
             ) : blogs.results.length ? (
               blogs.results.map((blog, index) => {
                 return (
                   <AnimationWrapper
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
                     key={index}
                   >
                     <BlogPostCard data={blog} />
@@ -129,7 +139,7 @@ const SearchPage = () => {
                 );
               })
             ) : (
-              <NoDataMessage message="No blogs published" />
+              <NoDataMessage message="No matching blogs" />
             )}
 
             <LoadMoreDataBtn state={blogs} fetchDataFunc={searchBlogs} />
@@ -139,8 +149,8 @@ const SearchPage = () => {
         </InPageNavigation>
       </div>
 
-      <div className="min-w-[40%] lg:min-w-[350px] max-w-min border-l border-grey pl-8 pt-3 max-md:hidden">
-        <h1 className="font-medium tex-xl mb-8 flex gap-2">
+      <div className="w-[280px] lg:w-[340px] shrink-0 border-l border-grey pl-8 pt-3 max-md:hidden">
+        <h1 className="font-semibold text-xl mb-6 flex gap-2">
           User related to search <UserIcon />{" "}
         </h1>
         <UserCardWrapper data={users} />

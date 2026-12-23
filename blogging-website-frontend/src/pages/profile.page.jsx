@@ -7,6 +7,7 @@ import { useTheme } from "@/hooks/useTheme";
 
 import AnimationWrapper from "../common/page-animation";
 import Loader from "../components/loader.component";
+import { BlogListSkeleton } from "../components/skeleton.component";
 import AboutUser from "../components/about.component";
 import filterPaginationData from "../common/filter-pagination-data";
 import InPageNavigation from "../components/inpage-navigation.component";
@@ -195,17 +196,18 @@ const ProfilePage = () => {
         <Loader /> // 🔁 loading === true → hiển thị spinner
       ) : profile_username.length ? (
         <section className="h-cover md:flex flex-row-reverse items-start gap-5 min-[1100px]:gap-12">
-          <div className="flex flex-col max-md:items-center gap-5 min-w-[250px] md:w-[50%] md:pl-8 md:border-l border-grey md:sticky md:top-[100px] md:py-10">
+          <div className="flex flex-col max-md:items-center gap-5 shrink-0 md:w-[260px] lg:w-[320px] md:pl-8 md:border-l border-grey md:sticky md:top-[100px] md:py-10">
             <img
               src={profile_img}
-              className="w-48 h-48 bg-grey rounded-full md:w-32 md:h-32"
+              alt=""
+              className="w-32 h-32 bg-grey rounded-full"
             />
 
             <h1 className="text-2xl font-medium">@{profile_username}</h1>
             <p className="text-xl capitalize h-6">{fullname}</p>
 
             <p>
-              {total_posts.toLocaleString()} Blogs -{" "}
+              {total_posts.toLocaleString()} Blogs ·{" "}
               {total_reads.toLocaleString()} Reads
             </p>
 
@@ -225,19 +227,19 @@ const ProfilePage = () => {
             <AboutUser className="max-md:hidden" dataProfile={profile} />
           </div>
 
-          <div className="max-md:mt-12 w-full">
+          <div className="max-md:mt-12 w-full min-w-0">
             <InPageNavigation
               routes={["Blogs Published", "About"]}
               defaultHidden={["About"]}
             >
               <>
                 {blogs === null ? (
-                  <Loader />
+                  <BlogListSkeleton />
                 ) : blogs.results.length ? (
                   blogs.results.map((blog, index) => {
                     return (
                       <AnimationWrapper
-                        transition={{ duration: 0.6, delay: index * 0.1 }}
+                        transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
                         key={index}
                       >
                         <BlogPostCard data={blog} />

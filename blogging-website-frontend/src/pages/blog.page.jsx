@@ -7,7 +7,9 @@ import { useTheme } from "@/hooks/useTheme";
 
 import AnimationWrapper from "../common/page-animation";
 import { formatDateOnly, formatTimeAgo } from "../common/date";
-import Loader from "../components/loader.component";
+import { ArticleSkeleton } from "../components/skeleton.component";
+import ErrorMessage from "../components/error-message.component";
+import PageNotFound from "./404.page";
 
 import BlogInteraction from "../components/blog/blog-interaction.component.jsx";
 import BlogPostCard from "../components/blog/blog-post.component.jsx";
@@ -27,6 +29,18 @@ export const blogStructure = {
 
 export const BlogContext = createContext({});
 
+// Ước lượng thời gian đọc: gom chữ của các block, bỏ thẻ HTML, chia cho 200 từ/phút
+const getReadingMinutes = (blocks = []) => {
+  const words = blocks
+    .flatMap(({ data }) => [data.text, ...(data.items || []).map((item) => item.content)])
+    .join(" ")
+    .replace(/<[^>]*>|&nbsp;/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+  return Math.max(1, Math.round(words / 200));
+};
+
 const BlogPage = () => {
   const { blog_id } = useParams(); // Lấy blog_id từ URL
 
@@ -36,6 +50,8 @@ const BlogPage = () => {
 
   const [loading, setLoading] = useState(true);
 
+  const [loadError, setLoadError] = useState(false);
+
   const [isLikedByUser, setIsLikedByUser] = useState(false);
 
   const [commentsWrapper, setCommentsWrapper] = useState(false);
@@ -44,6 +60,7 @@ const BlogPage = () => {
 
   const {
     title,
+    des,
     content,
     banner,
     author: {
@@ -110,6 +127,7 @@ const BlogPage = () => {
 
     } catch (error) {
       console.log(error);
+      setLoadError(true);
       setLoading(false);
     }
   };
@@ -118,16 +136,34 @@ const BlogPage = () => {
     setBlog(blogStructure);
     setSimilarBlogs(null);
     setLoading(true);
+    setLoadError(false);
     setIsLikedByUser(false);
     // setCommentsWrapper(false);
     setTotalParentCommentsLoaded(0);
   };
 
-  useEffect(() => {
+  const loadPage = () => {
     resetState();
 
     fetchBlog();
+  };
+
+  useEffect(() => {
+    loadPage();
+    window.scrollTo(0, 0);
   }, [blog_id]);
+
+  // Tên tab trình duyệt theo tiêu đề bài viết, trả lại tên cũ khi rời trang
+  useEffect(() => {
+    if (!title) return;
+
+    const previousTitle = document.title;
+    document.title = title;
+
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [title]);
 
   // =======================================================================================
 
@@ -154,51 +190,54 @@ const BlogPage = () => {
   return (
     <AnimationWrapper>
       {loading ? (
-        <Loader />
+        <ArticleSkeleton />
+      ) : loadError ? (
+        <section>
+          <ErrorMessage message="Could not load this post." onRetry={loadPage} />
+        </section>
+      ) : !content?.length ? (
+        <PageNotFound />
       ) : (
         <BlogContext.Provider value={value}>
           <CommentContainer />
 
-          <div className="max-w-[900px] center py-10 max-lg:px-[-5vw]">
-            <img src={banner} className="aspect-video" />
-
-            <div className="mt-12">
+          <div className="max-w-[760px] center px-[5vw] md:px-5 py-10">
+            <div>
               <h2>{title}</h2>
 
-              <div className="flex max-sm:flex-col justify-between my-8">
-                <div className="flex gap-5 items-start">
-                  <img className="w-12 h-12 rounded-full" src={profile_img} />
+              {des && <p className="text-2xl leading-8 text-dark-grey mt-4">{des}</p>}
 
-                  <p>
+              <div className="flex gap-3 items-center my-8">
+                <img className="w-12 h-12 rounded-full shrink-0" src={profile_img} alt="" />
+
+                <div>
+                  <Link className="font-medium hover:underline" to={`/user/${author_username}`}>
                     {fullname}
-                    <br /> @
-                    <Link className="underline" to={`/user/${author_username}`}>
-                      {author_username}
-                    </Link>
-                  </p>
-                </div>
+                  </Link>
 
-                <p className="max-sm:mt-6">
+                  <p className="text-dark-grey mt-0.5">
                   <Tippy
                     theme="custom"
                     duration={[250, 150]}
                     content={formatTimeAgo(publishedAt)}
                   >
-                    <span className="text-dark-grey opacity-75 max-sm:mt-6 max-sm:ml-12 max-sm:pl-5">
-                      Publish on {formatDateOnly(publishedAt)}
-                    </span>
-                  </Tippy>
-                </p>
+                    <span>{formatDateOnly(publishedAt)}</span>
+                  </Tippy>{" "}
+                    · {getReadingMinutes(content[0].blocks)} min read
+                  </p>
+                </div>
               </div>
+
+              {banner && <img src={banner} alt="" className="aspect-video rounded-xl mb-8" />}
             </div>
 
             <BlogInteraction />
 
             {/* Blog Content will go over here */}
-            <div className="my-12 font-gelasio blog-page-content">
+            <div className="my-10 font-gelasio blog-page-content">
               {content[0].blocks.map((block, index) => {
                 return (
-                  <div key={index} className="my-4 md:my-8">
+                  <div key={index} className="my-6">
                     <BlogContent block={block} />
                   </div>
                 );
@@ -209,7 +248,7 @@ const BlogPage = () => {
 
             {similarBlogs !== null && similarBlogs.length ? (
               <>
-                <h1 className="text-2xl mt-14 mb-10 font-medium">
+                <h1 className="text-2xl mt-14 mb-2 font-semibold">
                   Similar Blogs
                 </h1>
                 {similarBlogs.map((blog, index) => {
@@ -221,7 +260,7 @@ const BlogPage = () => {
                   return (
                     <AnimationWrapper
                       key={index}
-                      transition={{ duration: 0.6, delay: index * 0.1 }}
+                      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
                     >
                       <BlogPostCard data={blog} />
                     </AnimationWrapper>

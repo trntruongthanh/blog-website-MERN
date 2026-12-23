@@ -33,7 +33,7 @@ export const formatTimeAgo = (dateString) => {
   // Tính khoảng cách thời gian giữa hiện tại và thời gian đã publish, đơn vị là giây
   const diff = Math.floor((now - published) / 1000);
 
-  if (diff < 60) return "just done";
+  if (diff < 60) return "just now";
 
   // Nếu dưới 1 giờ → trả về số phút trước
   if (diff < 3600) return `${Math.floor(diff / 60)} minutes ago`;
@@ -66,7 +66,7 @@ export const formatJoined = (dateString) => {
 
   const diff = Math.floor((now - published) / 1000);
 
-  if (diff < 60) return "just done";
+  if (diff < 60) return "just now";
 
   if (diff < 3600) return `${Math.floor(diff / 60)} minutes ago`;
 
@@ -82,6 +82,14 @@ export const formatJoined = (dateString) => {
 
   // Bỏ phần giờ và phút
   return `${dayOfWeek}, ${day} ${monthName} ${year}`;
+};
+
+
+// Dùng cho card: trong 24h thì hiển thị "x hours ago", cũ hơn thì chỉ hiển thị ngày
+export const formatCardDate = (dateString) => {
+  const isRecent = new Date() - new Date(dateString) < 86400 * 1000;
+
+  return isRecent ? formatTimeAgo(dateString) : formatDateOnly(dateString);
 };
 
 

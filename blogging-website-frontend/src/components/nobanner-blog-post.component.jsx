@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { formatTimeAgo } from "../common/date";
+import { formatCardDate } from "../common/date";
 
 const MinimalBlogPost = ({ data, index }) => {
   const {
@@ -7,27 +7,21 @@ const MinimalBlogPost = ({ data, index }) => {
     publishedAt,
     blog_id: id,
     author: {
-      personal_info: { fullname, username, profile_img },
+      personal_info: { fullname },
     },
   } = data;
 
   return (
-    <Link to={`/trending-blog/${id}`} className="flex gap-5 items-center mb-8">
-      <h1 className="blog-index">{index < 10 ? "0" + (index + 1) : index}</h1>
+    <Link to={`/trending-blog/${id}`} className="group flex gap-4 items-start mb-7">
+      <span className="blog-index w-9 shrink-0">{String(index + 1).padStart(2, "0")}</span>
 
       <div>
-        <div className="flex gap-2 items-center mb-4">
-          <img src={profile_img} className="w-6 h-6 rounded-full overflow-hidden shrink-0" />
-          <p className="line-clamp-1">
-            {fullname} @{username}
-          </p>
-          <p className="min-w-fit">{formatTimeAgo(publishedAt)}</p>
-        </div>
+        <h1 className="blog-title text-xl leading-6 group-hover:underline underline-offset-4">{title}</h1>
 
-        <h1 className="blog-title">{title}</h1>
-
+        <p className="text-dark-grey mt-1.5">
+          {fullname} · {formatCardDate(publishedAt)}
+        </p>
       </div>
-
     </Link>
   );
 };

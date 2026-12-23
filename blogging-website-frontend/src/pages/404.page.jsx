@@ -6,14 +6,15 @@ const PageNotFound = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <section className="h-cover relative p-10 flex flex-col items-center gap-20 text-center">
+    <section className="h-cover relative p-10 flex flex-col items-center gap-6 text-center">
       <img
-        className="select-none border-2 border-grey w-72 aspect-square object-cover rounded"
+        alt=""
+        className="select-none border-2 border-grey w-64 aspect-square object-cover rounded"
         src={theme === "light" ? images.pageNotFound : images.pageNotFoundWhite}
       />
 
-      <h1 className="text-4xl font-mono leading-7">Page Not Found</h1>
-      <p className="text-xl text-dark-grey leading-7 mt-8">
+      <h1 className="text-4xl font-gelasio font-bold leading-tight">Page Not Found</h1>
+      <p className="text-xl text-dark-grey leading-7">
         The page you are looking for does not exist. Head back to the{" "}
         <Link className="text-xl text-black underline" to="/">
           {" "}
@@ -21,11 +22,12 @@ const PageNotFound = () => {
         </Link>
       </p>
 
-      <div className="mt-auto">
+      <div className="mt-auto pt-10">
         {" "}
         <img
           src={theme === "light" ? images.blogSpace : images.blogSpaceWhite}
-          className="h-36 w-36 object-contain block mx-auto select-none"
+          alt=""
+          className="h-28 w-28 object-contain block mx-auto select-none"
         />
         <p className="text-dark-grey">Read millions of stories around the world</p>
       </div>

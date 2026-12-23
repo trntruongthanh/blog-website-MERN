@@ -22,6 +22,7 @@ const InputBox = ({ name, type, id, value, placeholder, icon, iconSocial, disabl
         name={name}
         type={isPasswordVisible ? "text" : type}
         placeholder={placeholder}
+        aria-label={placeholder}
         defaultValue={value}
         disabled={disable}
         className="input-box"

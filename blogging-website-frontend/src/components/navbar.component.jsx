@@ -100,22 +100,23 @@ const Navbar = () => {
     <>
       <nav className="navbar z-50">
         {/*LOGO*/}
-        <Link to="/" className="flex-none w-10">
-          <img src={theme === "light" ? images.logo : images.logoWhite} className="w-full" />
+        <Link to="/" className="flex-none w-10" aria-label="Home">
+          <img src={theme === "light" ? images.logo : images.logoWhite} alt="" className="w-full" />
         </Link>
 
         {/*INPUT */}
         <div
           className={
-            (searchBoxVisibility ? "block" : "hidden ") +
-            "md:block absolute md:relative bg-white w-full md:w-auto left-0 top-full md:top-auto mt-0.5 md:mt-0 border-b border-grey py-4 px-[5vw] md:px-0"
+            (searchBoxVisibility ? "block " : "hidden ") +
+            "md:block absolute md:relative bg-white w-full md:w-auto left-0 top-full md:top-auto md:border-0 border-b border-grey py-4 px-[5vw] md:px-0"
           }
         >
           <input
             onKeyDown={handleSearch}
             type="text"
             placeholder="Search"
-            className="w-full md:w-auto bg-grey p-4 pl-6 pr-[12%] md:pr-6 rounded-full placeholder:text-dark-grey md:pl-12 "
+            aria-label="Search"
+            className="w-full md:w-72 bg-grey p-3.5 pl-6 pr-[12%] md:pr-6 rounded-full placeholder:text-dark-grey md:pl-12 "
           />
           <i className="fi fi-rr-search absolute right-[10%] md:pointer-events-none md:left-5 top-1/2 -translate-y-1/2 text-xl text-dark-grey"></i>
         </div>
@@ -124,6 +125,7 @@ const Navbar = () => {
           <button
             className="md:hidden bg-grey w-12 h-12 rounded-full flex items-center justify-center"
             onClick={handleToggleSearchBoxVisibility}
+            aria-label="Toggle search"
           >
             <i className="fi fi-rr-search text-xl"></i>
           </button>
@@ -139,6 +141,7 @@ const Navbar = () => {
           {theme === "light" ? (
             <Button
               onClick={handleChangeTheme}
+              aria-label="Toggle dark mode"
               className={clsx(
                 "w-12 h-12 rounded-full flex items-center justify-center bg-grey relative",
                 theme === "dark" && "hover:bg-slate-600"
@@ -149,6 +152,7 @@ const Navbar = () => {
           ) : (
             <Button
               onClick={handleChangeTheme}
+              aria-label="Toggle dark mode"
               className={clsx(
                 "w-12 h-12 rounded-full flex items-center justify-center bg-grey relative",
                 theme === "dark" && "hover:bg-slate-600"
@@ -177,7 +181,7 @@ const Navbar = () => {
 
               <div onClick={handleUserNavPanel} onBlur={handleBlur} className="relative">
                 <button className="w-12 h-12 mt-1">
-                  <img src={profile_img} className="w-full h-full object-cover rounded-full" />
+                  <img src={profile_img} alt="Account menu" className="w-full h-full object-cover rounded-full" />
                 </button>
 
                 {userNavPanel && <UserNavigationPanel />}

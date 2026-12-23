@@ -19,7 +19,7 @@ const LoadMoreDataBtn = ({ state, fetchDataFunc, additionalParam }) => {
       <Button
         onClick={() => fetchDataFunc({ page: state.page + 1, ...additionalParam })}
         className={
-          "flex items-center gap-2 rounded-md p-2 px-3 text-dark-grey " +
+          "block mx-auto my-8 rounded-full py-2.5 px-6 border border-grey text-black " +
           (theme === "dark" ? "hover:bg-slate-600" : " ")
         }
       >

@@ -12,7 +12,7 @@ import clsx from "clsx";
   muốn ref hoạt động, bạn phải dùng forwardRef trong component Button để “chuyển tiếp” ref vào DOM <button> thật:
 */
 const Button = forwardRef(function Button(
-  { children, className, onClick, type = "button", disabled = false },
+  { children, className, onClick, type = "button", disabled = false, ...rest },
   ref
 ) {
   return (
@@ -21,10 +21,11 @@ const Button = forwardRef(function Button(
       type={type}
       onClick={onClick}
       disabled={disabled}
+      {...rest}
       className={clsx(
         "font-medium transition duration-200 ease-in-out",
         { "hover:bg-lavender active:bg-lavender": !disabled },
-        { "disabled:bg-gray-300 disabled:cursor-not-allowed": disabled },
+        { "disabled:opacity-50 disabled:cursor-not-allowed": disabled },
         className
       )}
     >

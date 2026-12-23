@@ -1,4 +1,3 @@
-import { lookInSession, storeInSession } from "@/common/session";
 import { createContext, useEffect, useState } from "react";
 
 export const ThemeContext = createContext();
@@ -16,9 +15,9 @@ const darkThemePreference = () => window.matchMedia("(prefers-color-scheme: dark
 
 export const ThemeProvider = ({ children }) => {
   
-  // 1) Khởi tạo state từ session (lazy initializer để chỉ đọc 1 lần khi mount)
+  // 1) Khởi tạo state từ localStorage, cùng nơi script trong index.html đọc, để không bị nháy theme (lazy initializer để chỉ đọc 1 lần khi mount)
   const [theme, setTheme] = useState(() => {
-    const saved = lookInSession("theme");
+    const saved = localStorage.getItem("theme");
     return saved || (darkThemePreference() ? "dark" : "light");
   });
 
@@ -30,7 +29,7 @@ export const ThemeProvider = ({ children }) => {
      */
     document.documentElement.setAttribute("data-theme", theme);
 
-    storeInSession("theme", theme);
+    localStorage.setItem("theme", theme);
   }, [theme]);
 
   // === Function to toggle between light and dark themes === //

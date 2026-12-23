@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { useContext, useState } from "react";
@@ -228,23 +227,10 @@ const CommentField = ({ action, index = undefined, replyingTo = undefined, setIs
         rows={3}
       ></textarea>
 
-      {/* 
-        clsx(
-          "các-class-cố-định",
-          {
-            "class-có-điều-kiện": điều_kiện_boolean,
-          }
-        )
-      */}
       <Button
         onClick={handleComment}
         disabled={!hasComment}
-        className={clsx(
-          "mt-2 mb-4 border border-lavender bg-white text-black px-4 py-2 rounded-md ",
-          hasComment && theme === "light"
-            ? "btn-shadow hover:bg-gray-200"
-            : "bg-gray-700 hover:bg-gray-600"
-        )}
+        className="mt-2 mb-4 bg-black text-white hover:!bg-black/80 px-4 py-2 rounded-md capitalize"
       >
         {action}
       </Button>
