@@ -7,6 +7,7 @@ import EditorJS from "@editorjs/editorjs";
 import { uploadImage } from "@/common/cloudinary";
 
 import images from "@/assets/imgs/images";
+import Logo, { SITE_NAME } from "@/components/logo.component";
 import AnimationWrapper from "@/common/page-animation";
 
 import { useTheme } from "@/hooks/useTheme";
@@ -219,8 +220,8 @@ const BlogEditor = () => {
   return (
     <>
       <nav className="navbar">
-        <Link className="flex-none w-10" to="/">
-          <img className="w-full" src={theme === "light" ? images.logo : images.logoWhite}></img>
+        <Link className="flex-none" to="/" aria-label={`${SITE_NAME}, home`}>
+          <Logo nameClassName="max-sm:hidden" />
         </Link>
 
         <p className="max-md:hidden text-black line-clamp-1 w-full">

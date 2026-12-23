@@ -21,6 +21,12 @@ export default {
       "5xl": "50px",
     },
     extend: {
+      keyframes: {
+        blink: {
+          "0%, 94%, 100%": { transform: "scaleY(1)" },
+          "97%": { transform: "scaleY(0.1)" },
+        },
+      },
       // Be Vietnam Pro: font thiết kế cho tiếng Việt, dấu hiển thị rõ và đều
       fontFamily: {
         sans: ["'Be Vietnam Pro'", "system-ui", "sans-serif"],

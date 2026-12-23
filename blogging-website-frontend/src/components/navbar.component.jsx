@@ -5,7 +5,7 @@ import { Link, Outlet, useNavigate } from "react-router-dom";
 import { UserContext } from "../App";
 import { useTheme } from "@/hooks/useTheme";
 
-import images from "../assets/imgs/images";
+import Logo, { SITE_NAME } from "./logo.component";
 import { BellIcon, FileEditIcon, MoonIconBold, MoonIconRegular } from "../Icons";
 
 import Button from "./button";
@@ -100,9 +100,8 @@ const Navbar = () => {
     <>
       <nav className="navbar z-50">
         {/*LOGO*/}
-        <Link to="/" className="flex-none flex items-center gap-2.5" aria-label="BlogSpace, home">
-          <img src={theme === "light" ? images.logo : images.logoWhite} alt="" className="!w-9 !h-9" />
-          <span className="text-[18px] font-bold tracking-tight max-sm:hidden md:max-lg:hidden">BlogSpace</span>
+        <Link to="/" className="flex-none" aria-label={`${SITE_NAME}, home`}>
+          <Logo />
         </Link>
 
         {/*INPUT */}
