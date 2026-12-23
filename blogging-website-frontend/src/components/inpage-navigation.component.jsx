@@ -117,9 +117,9 @@ const InPageNavigation = ({
               key={index}
               className={
                 "p-4 px-5 capitalize " +
-                (inPageNavIndex === index ? "text-black" : "text-dark-grey ") +
+                (inPageNavIndex === index ? "text-primary " : "text-dark-grey ") +
                 (defaultHidden.includes(route) ? "md:hidden " : " ") +
-                (theme === "dark" ? "hover:bg-slate-600" : " ")
+                (theme === "dark" ? "hover:bg-lavender" : " ")
               }
             >
               {route}
@@ -129,7 +129,7 @@ const InPageNavigation = ({
 
         <hr
           ref={activeTabLineRef}
-          className="absolute bottom-0 h-[2px] bg-black transition-all duration-300 border-dark-grey"
+          className="absolute bottom-0 h-[3px] rounded-full bg-primary border-0 transition-all duration-300"
         />
       </div>
 

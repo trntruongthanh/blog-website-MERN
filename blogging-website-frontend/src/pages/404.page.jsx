@@ -13,7 +13,7 @@ const PageNotFound = () => {
         src={theme === "light" ? images.pageNotFound : images.pageNotFoundWhite}
       />
 
-      <h1 className="text-4xl font-gelasio font-bold leading-tight">Page Not Found</h1>
+      <h1 className="text-4xl font-sans font-bold leading-tight">Page Not Found</h1>
       <p className="text-xl text-dark-grey leading-7">
         The page you are looking for does not exist. Head back to the{" "}
         <Link className="text-xl text-black underline" to="/">

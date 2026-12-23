@@ -170,7 +170,7 @@ const PublishForm = () => {
             {title}
           </h1>
 
-          <p className="font-gelasio line-clamp-2 text-xl leading-7 mt-4">
+          <p className="font-sans line-clamp-2 text-xl leading-7 mt-4">
             {des}
           </p>
         </div>
@@ -222,7 +222,7 @@ const PublishForm = () => {
             {tagLimit - tags.length} tags left
           </p>
 
-          <Button onClick={publishBlog} className="btn-dark px-8">
+          <Button onClick={publishBlog} className="btn-primary px-8">
             Publish
           </Button>
         </div>

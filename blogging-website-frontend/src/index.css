@@ -1,5 +1,5 @@
 /* 1) Import font/icon trước */
-@import url('https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
 @import "@flaticon/flaticon-uicons/css/all/all.css";
 @import "./editor-theme.css";
 
@@ -42,7 +42,7 @@
 
 @layer components {
     * {
-        @apply m-0 p-0 box-border text-base outline-purple/30 duration-100;
+        @apply m-0 p-0 box-border text-base outline-primary/30 duration-100;
     }
 
     html {
@@ -51,7 +51,7 @@
     }
 
     body {
-        @apply font-inter font-normal text-black bg-white;
+        @apply font-sans font-normal text-black bg-white;
     }
 
     i {
@@ -68,11 +68,11 @@
     }
 
     :focus-visible {
-        @apply outline outline-2 outline-offset-2 outline-purple;
+        @apply outline outline-2 outline-offset-2 outline-primary;
     }
 
     ::selection {
-        @apply bg-purple/30;
+        @apply bg-primary/30;
     }
 
     img {
@@ -83,7 +83,7 @@
     /*=========================== Navbar & Layout ===========================*/
 
     .navbar {
-        @apply z-10 sticky top-0 flex items-center gap-6 w-full px-[var(--gutter)] py-5 h-[80px] border-b border-grey bg-white;
+        @apply z-10 sticky top-0 flex items-center gap-6 w-full px-[var(--gutter)] py-5 h-[80px] border-b border-grey bg-white/90 backdrop-blur-md;
     }
 
     .h-cover {
@@ -102,12 +102,12 @@
 
     /*=========================== Nút bấm (Button) ===========================*/
 
-    .btn-dark {
-        @apply whitespace-nowrap bg-black text-white rounded-full py-3 px-6 text-xl capitalize hover:bg-opacity-80;
+    .btn-primary {
+        @apply whitespace-nowrap bg-primary text-white rounded-full py-3 px-6 text-xl font-medium capitalize hover:!bg-primary/85;
     }
 
     .btn-light {
-        @apply btn-dark bg-grey text-black;
+        @apply whitespace-nowrap bg-grey text-black rounded-full py-3 px-6 text-xl font-medium capitalize hover:bg-lavender;
     }
 
     .btn-shadow {
@@ -118,7 +118,7 @@
     /*===========================Input Field===========================*/
 
     .input-box {
-        @apply w-[100%] rounded-md p-4 bg-grey pl-12 border border-grey focus:bg-transparent focus:border-purple/50 placeholder:text-dark-grey;
+        @apply w-[100%] rounded-xl p-4 bg-grey pl-12 border border-grey focus:bg-transparent focus:border-primary/50 placeholder:text-dark-grey;
     }
 
     input:disabled,
@@ -156,33 +156,24 @@
     }
 
     .sidebar-link.active {
-        @apply text-black border-r-2 border-purple/60 pl-6 bg-purple/10 -ml-6 md:rounded-tl-lg md:rounded-bl-lg max-md:border-none;
-    }
-
-    /* Dark mode */
-    .sidebar-link-dark {
-        @apply flex gap-4 items-center py-5 text-dark-grey hover:text-black border-transparent;
-    }
-
-    .sidebar-link-dark.active {
-        @apply text-black border-r-2 border-slate-600 pl-6 bg-slate-500 -ml-6 md:rounded-tl-lg md:rounded-bl-lg max-md:border-none;
+        @apply text-primary font-medium border-r-2 border-primary pl-6 bg-primary/10 -ml-6 md:rounded-tl-lg md:rounded-bl-lg max-md:border-none;
     }
 
     /*===========================Bài viết Blog=========================================*/
 
     #textEditor h2,
     h2 {
-        @apply font-gelasio text-4xl leading-tight font-bold max-md:text-3xl max-md:leading-snug !important;
+        @apply font-sans text-4xl leading-tight font-bold tracking-tight max-md:text-3xl max-md:leading-snug !important;
     }
 
     #textEditor h3,
     h3 {
-        @apply font-gelasio text-2xl leading-snug font-bold !important;
+        @apply font-sans text-2xl leading-snug font-bold !important;
     }
 
     #textEditor *,
     .blog-page-content * {
-        @apply font-gelasio text-[18px] leading-8 md:text-2xl md:leading-9;
+        @apply font-sans text-[17px] leading-8 md:text-[18px] md:leading-[1.85];
     }
 
     /* Heading trong bài nhỏ hơn tiêu đề bài viết */
@@ -197,19 +188,24 @@
 
     #textEditor a,
     .blog-page-content a {
-        @apply text-purple underline underline-offset-4 hover:opacity-70;
+        @apply text-primary underline underline-offset-4 hover:opacity-70;
     }
 
     .tag {
         @apply py-2 px-4 bg-grey rounded-full capitalize whitespace-nowrap;
     }
 
+    /* Danh sách thẻ: mobile/tablet là hàng ngang, desktop là lưới 2 cột */
+    .blog-grid {
+        @apply grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8;
+    }
+
     .blog-title {
-        @apply font-gelasio text-2xl font-bold leading-7 line-clamp-3;
+        @apply text-[18px] font-semibold leading-snug tracking-tight line-clamp-3;
     }
 
     .blog-index {
-        @apply font-gelasio text-3xl font-bold text-dark-grey/50 leading-none;
+        @apply text-2xl font-bold text-primary/70 leading-tight;
     }
 
 }

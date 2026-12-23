@@ -133,7 +133,7 @@ const UserAuthForm = ({ type }) => {
         <Toaster />
 
         <form ref={authForm} id="formElement" className="w-full max-w-[400px]">
-          <h1 className="text-4xl font-gelasio font-bold leading-tight text-center mb-10">
+          <h1 className="text-4xl font-sans font-bold leading-tight text-center mb-10">
             {type === "sign-in" ? "Welcome back" : "Join us today"}
           </h1>
 
@@ -164,7 +164,7 @@ const UserAuthForm = ({ type }) => {
           <button
             onClick={handleSubmit}
             type="submit"
-            className="btn-dark w-full mt-4"
+            className="btn-primary w-full mt-4"
           >
             {type.replace("-", " ")}
           </button>
@@ -177,7 +177,7 @@ const UserAuthForm = ({ type }) => {
 
           <button
             onClick={handleGoogleAuth}
-            className="btn-dark !bg-transparent !text-black border border-dark-grey/40 hover:!bg-grey flex items-center justify-center gap-4 w-full"
+            className="btn-light !bg-transparent border border-dark-grey/30 hover:!bg-grey flex items-center justify-center gap-4 w-full"
           >
             <img src={images.google} alt="" className="w-5" />
             continue with google

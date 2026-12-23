@@ -230,7 +230,7 @@ const CommentField = ({ action, index = undefined, replyingTo = undefined, setIs
       <Button
         onClick={handleComment}
         disabled={!hasComment}
-        className="mt-2 mb-4 bg-black text-white hover:!bg-black/80 px-4 py-2 rounded-md capitalize"
+        className="btn-primary mt-2 mb-4 py-2"
       >
         {action}
       </Button>

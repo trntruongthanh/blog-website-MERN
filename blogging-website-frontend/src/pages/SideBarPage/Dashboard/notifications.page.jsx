@@ -116,8 +116,8 @@ const Notifications = () => {
             onClick={() => handleFilter(value)}
             className={
               "text-sm py-2 " +
-              (filter === value ? " btn-dark" : " btn-light") +
-              (theme === "dark" ? " hover:bg-slate-600" : " ")
+              (filter === value ? " btn-primary" : " btn-light") +
+              (theme === "dark" ? " hover:bg-lavender" : " ")
             }
           >
             {label}

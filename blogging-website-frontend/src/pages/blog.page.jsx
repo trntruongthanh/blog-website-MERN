@@ -7,6 +7,7 @@ import { useTheme } from "@/hooks/useTheme";
 
 import AnimationWrapper from "../common/page-animation";
 import { formatDateOnly, formatTimeAgo } from "../common/date";
+import { getTagColor } from "../common/tag-color";
 import { ArticleSkeleton } from "../components/skeleton.component";
 import ErrorMessage from "../components/error-message.component";
 import PageNotFound from "./404.page";
@@ -203,6 +204,14 @@ const BlogPage = () => {
 
           <div className="max-w-[760px] center px-[5vw] md:px-5 py-10">
             <div>
+              {blog.tags?.[0] && (
+                <span
+                  className={`inline-block rounded-full py-1 px-3 mb-4 font-medium capitalize ${getTagColor(blog.tags[0])}`}
+                >
+                  {blog.tags[0]}
+                </span>
+              )}
+
               <h2>{title}</h2>
 
               {des && <p className="text-2xl leading-8 text-dark-grey mt-4">{des}</p>}
@@ -228,13 +237,13 @@ const BlogPage = () => {
                 </div>
               </div>
 
-              {banner && <img src={banner} alt="" className="aspect-video rounded-xl mb-8" />}
+              {banner && <img src={banner} alt="" className="aspect-video rounded-2xl mb-8" />}
             </div>
 
             <BlogInteraction />
 
             {/* Blog Content will go over here */}
-            <div className="my-10 font-gelasio blog-page-content">
+            <div className="my-10 font-sans blog-page-content">
               {content[0].blocks.map((block, index) => {
                 return (
                   <div key={index} className="my-6">
@@ -248,24 +257,26 @@ const BlogPage = () => {
 
             {similarBlogs !== null && similarBlogs.length ? (
               <>
-                <h1 className="text-2xl mt-14 mb-2 font-semibold">
+                <h1 className="text-2xl mt-14 mb-5 font-semibold">
                   Similar Blogs
                 </h1>
-                {similarBlogs.map((blog, index) => {
+                <div className="blog-grid">
+                  {similarBlogs.map((blog, index) => {
                   
-                  // let {
-                  //   author: { personal_info },
-                  // } = blog;
+                    // let {
+                    //   author: { personal_info },
+                    // } = blog;
 
-                  return (
-                    <AnimationWrapper
-                      key={index}
-                      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
-                    >
-                      <BlogPostCard data={blog} />
-                    </AnimationWrapper>
-                  );
-                })}
+                    return (
+                      <AnimationWrapper
+                        key={index}
+                        transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
+                      >
+                        <BlogPostCard data={blog} />
+                      </AnimationWrapper>
+                    );
+                  })}
+                </div>
               </>
             ) : (
               ""

@@ -128,16 +128,18 @@ const SearchPage = () => {
             {blogs === null ? (
               loadError ? <ErrorMessage onRetry={loadPage} /> : <BlogListSkeleton />
             ) : blogs.results.length ? (
-              blogs.results.map((blog, index) => {
-                return (
-                  <AnimationWrapper
-                    transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
-                    key={index}
-                  >
-                    <BlogPostCard data={blog} />
-                  </AnimationWrapper>
-                );
-              })
+              <div className="blog-grid">
+                {blogs.results.map((blog, index) => {
+                  return (
+                    <AnimationWrapper
+                      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
+                      key={index}
+                    >
+                      <BlogPostCard data={blog} />
+                    </AnimationWrapper>
+                  );
+                })}
+              </div>
             ) : (
               <NoDataMessage message="No matching blogs" />
             )}
@@ -149,7 +151,7 @@ const SearchPage = () => {
         </InPageNavigation>
       </div>
 
-      <div className="w-[280px] lg:w-[340px] shrink-0 border-l border-grey pl-8 pt-3 max-md:hidden">
+      <div className="w-[280px] lg:w-[340px] shrink-0 pt-3 max-md:hidden">
         <h1 className="font-semibold text-xl mb-6 flex gap-2">
           User related to search <UserIcon />{" "}
         </h1>

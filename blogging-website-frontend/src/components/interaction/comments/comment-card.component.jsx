@@ -176,7 +176,7 @@ const CommentCard = ({ index, leftValue, commentData }) => {
           <p className="min-w-fit">{formatDateOnly(commentedAt)}</p>
         </div>
 
-        <p className="font-gelasio text-xl ml-3">{comment}</p>
+        <p className="font-sans text-xl ml-3">{comment}</p>
 
         <div className="flex gap-5 items-center mt-5">
           {commentData.isReplyLoaded ? (

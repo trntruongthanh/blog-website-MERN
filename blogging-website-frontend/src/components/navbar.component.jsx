@@ -100,15 +100,16 @@ const Navbar = () => {
     <>
       <nav className="navbar z-50">
         {/*LOGO*/}
-        <Link to="/" className="flex-none w-10" aria-label="Home">
-          <img src={theme === "light" ? images.logo : images.logoWhite} alt="" className="w-full" />
+        <Link to="/" className="flex-none flex items-center gap-2.5" aria-label="BlogSpace, home">
+          <img src={theme === "light" ? images.logo : images.logoWhite} alt="" className="!w-9 !h-9" />
+          <span className="text-[18px] font-bold tracking-tight max-sm:hidden md:max-lg:hidden">BlogSpace</span>
         </Link>
 
         {/*INPUT */}
         <div
           className={
             (searchBoxVisibility ? "block " : "hidden ") +
-            "md:block absolute md:relative bg-white w-full md:w-auto left-0 top-full md:top-auto md:border-0 border-b border-grey py-4 px-[5vw] md:px-0"
+            "md:block absolute md:relative bg-white md:bg-transparent w-full md:w-auto left-0 top-full md:top-auto md:border-0 border-b border-grey py-4 px-[5vw] md:px-0"
           }
         >
           <input
@@ -144,7 +145,7 @@ const Navbar = () => {
               aria-label="Toggle dark mode"
               className={clsx(
                 "w-12 h-12 rounded-full flex items-center justify-center bg-grey relative",
-                theme === "dark" && "hover:bg-slate-600"
+                theme === "dark" && "hover:bg-lavender"
               )}
             >
               <MoonIconRegular className="text-dark-grey text-xl" />
@@ -155,7 +156,7 @@ const Navbar = () => {
               aria-label="Toggle dark mode"
               className={clsx(
                 "w-12 h-12 rounded-full flex items-center justify-center bg-grey relative",
-                theme === "dark" && "hover:bg-slate-600"
+                theme === "dark" && "hover:bg-lavender"
               )}
             >
               <MoonIconBold className="text-dark-grey text-xl" />
@@ -167,14 +168,14 @@ const Navbar = () => {
               <Link to="/dashboard/notifications">
                 <Button
                   className={
-                    "w-12 h-12 rounded-full flex items-center justify-center bg-grey relative hover:bg-black/10 text-dark-grey " +
-                    (theme === "dark" && "hover:bg-slate-600")
+                    "w-12 h-12 rounded-full flex items-center justify-center bg-grey relative hover:bg-lavender text-dark-grey " +
+                    (theme === "dark" && "hover:bg-lavender")
                   }
                 >
                   <BellIcon className="text-xl block mt-1" />
 
                   {new_notification_available && (
-                    <span className="bg-red w-3 h-3 rounded-full absolute z-10 top-3 right-3"></span>
+                    <span className="bg-accent w-3 h-3 rounded-full absolute z-10 top-3 right-3"></span>
                   )}
                 </Button>
               </Link>
@@ -189,7 +190,7 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Link className="btn-dark py-2" to="/signin">
+              <Link className="btn-primary py-2" to="/signin">
                 Sign In
               </Link>
 

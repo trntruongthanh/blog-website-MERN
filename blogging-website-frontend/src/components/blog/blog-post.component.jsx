@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { LikeIcon } from "@/Icons";
 import { formatCardDate } from "@/common/date";
+import { getTagColor } from "@/common/tag-color";
 
 /*
   sm	≥ 640px	điện thoại lớn / tablet đứng
@@ -22,7 +23,7 @@ import { formatCardDate } from "@/common/date";
   not all and (min-width: 640px) ≈ (max-width: 639.98px)
 */
 
-// featured: bài nổi bật đầu trang chủ, ảnh lớn nằm trên và tiêu đề to hơn
+// Đặt trong .blog-grid. featured: bài nổi bật đầu trang chủ, ảnh lớn và tiêu đề to hơn
 const BlogPostCard = ({ data, featured = false }) => {
   const {
     tags,
@@ -37,28 +38,56 @@ const BlogPostCard = ({ data, featured = false }) => {
     },
   } = data;
 
+  const tagColor = getTagColor(tags[0]);
+
   return (
     <Link
       to={`/blog/${id}`}
       className={clsx(
-        "group flex border-b border-grey py-6",
-        featured ? "flex-col-reverse gap-5 pt-0" : "gap-5 sm:gap-8 items-center"
+        "group flex h-full",
+        featured
+          ? "flex-col gap-5 pb-6 lg:pb-0"
+          : "flex-row-reverse items-center gap-4 sm:gap-6 py-5 border-t border-grey lg:flex-col lg:items-stretch lg:gap-4 lg:py-0 lg:border-0"
       )}
     >
-      <div className="w-full min-w-0">
-        <div className="flex gap-2 items-center mb-3 text-dark-grey">
-          <img src={profile_img} alt="" className="w-6 h-6 rounded-full shrink-0" />
-          <p className="line-clamp-1 text-black" title={"@" + username}>
-            {fullname}
-          </p>
-          <span aria-hidden="true">·</span>
-          <p className="shrink-0">{formatCardDate(publishedAt)}</p>
-        </div>
+      <div
+        className={clsx(
+          "shrink-0 overflow-hidden",
+          featured
+            ? "w-full aspect-video sm:aspect-[2/1] rounded-2xl"
+            : "w-24 sm:w-44 md:w-28 lg:w-full aspect-square sm:aspect-[4/3] lg:aspect-[16/10] rounded-xl lg:rounded-2xl",
+          !banner && tagColor
+        )}
+      >
+        {banner ? (
+          <img
+            className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+            src={banner}
+            alt=""
+            loading={featured ? "eager" : "lazy"}
+          />
+        ) : (
+          // Bài không có ảnh bìa: ô màu theo tag với chữ cái đầu của tiêu đề
+          <span
+            aria-hidden="true"
+            className="w-full h-full flex items-center justify-center text-5xl font-bold opacity-60"
+          >
+            {title.trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0 flex flex-col items-start">
+        {tags[0] && (
+          <span className={clsx("rounded-full py-1 px-3 mb-2.5 text-[13px] font-medium capitalize", tagColor)}>
+            {tags[0]}
+          </span>
+        )}
 
         <h1
           className={clsx(
-            "blog-title group-hover:underline underline-offset-4 decoration-2 decoration-purple/50",
-            featured && "sm:text-3xl sm:leading-tight"
+            "blog-title group-hover:text-primary",
+            featured && "sm:text-3xl sm:leading-tight sm:font-bold"
           )}
         >
           {title}
@@ -67,40 +96,28 @@ const BlogPostCard = ({ data, featured = false }) => {
         {des && (
           <p
             className={clsx(
-              "text-xl leading-6 mt-2 text-dark-grey line-clamp-2",
-              !featured && "max-sm:hidden"
+              "leading-6 mt-2 text-dark-grey line-clamp-2",
+              featured ? "text-xl" : "max-sm:hidden md:max-lg:hidden"
             )}
           >
             {des}
           </p>
         )}
 
-        <div className="flex items-center gap-4 mt-4 text-dark-grey">
-          {tags[0] && <span className="bg-grey rounded-full py-1 px-3 capitalize">{tags[0]}</span>}
-          <span className="flex items-center gap-1.5">
-            <LikeIcon className="w-4" />
+        <div className="flex items-center gap-2 w-full mt-3 text-[13px] text-dark-grey">
+          <img src={profile_img} alt="" className="w-6 h-6 rounded-full shrink-0 max-sm:hidden" />
+          <p className="line-clamp-1 text-[13px]" title={"@" + username}>
+            {fullname}
+          </p>
+          <span aria-hidden="true">·</span>
+          <p className="shrink-0 text-[13px]">{formatCardDate(publishedAt)}</p>
+
+          <span className="flex items-center gap-1 ml-auto shrink-0 text-[13px]">
+            <LikeIcon className="w-4 text-accent" />
             {total_likes}
           </span>
         </div>
       </div>
-
-      {banner && (
-        <div
-          className={clsx(
-            "shrink-0 overflow-hidden bg-grey",
-            featured
-              ? "w-full aspect-video rounded-xl"
-              : "w-24 sm:w-44 md:w-28 lg:w-44 aspect-square sm:aspect-[4/3] rounded-lg"
-          )}
-        >
-          <img
-            className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-            src={banner}
-            alt=""
-            loading={featured ? "eager" : "lazy"}
-          />
-        </div>
-      )}
     </Link>
   );
 };

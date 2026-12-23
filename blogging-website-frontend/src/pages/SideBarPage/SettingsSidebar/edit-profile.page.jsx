@@ -259,7 +259,7 @@ const EditProfile = () => {
                 onClick={handleImageUpload}
                 className={
                   "btn-light mt-5 max-lg:center lg:w-full px-10" +
-                  (theme === "dark" ? " bg-slate-700 hover:bg-slate-500" : "")
+                  (theme === "dark" ? " bg-grey hover:bg-lavender" : "")
                 }
               >
                 Upload
@@ -337,7 +337,7 @@ const EditProfile = () => {
                 onClick={handleSubmitProfile}
                 className={
                   "hover:bg-dark-grey active:bg-dark-grey bg w-auto px-10 btn-light " +
-                  (theme === "dark" ? " bg-slate-700 hover:bg-slate-500" : "")
+                  (theme === "dark" ? " bg-grey hover:bg-lavender" : "")
                 }
                 type="submit"
               >

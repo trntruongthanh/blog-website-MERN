@@ -107,7 +107,7 @@ const ChangePassword = () => {
             icon="password"
           />
 
-          <button onClick={handleSubmit} className="btn-dark px-10" type="submit">
+          <button onClick={handleSubmit} className="btn-primary px-10" type="submit">
             Change Password
           </button>
         </div>

@@ -120,7 +120,7 @@ const CommentContainer = () => {
           onClick={loadMoreComments}
           className={clsx(
             "text-dark-grey mt-4 p-2 px-3 border border-grey rounded-md flex items-center gap-2",
-            theme === "dark" && "hover:bg-slate-600 bg-slate-700"
+            theme === "dark" && "hover:bg-lavender bg-grey"
           )}
         >
           Load More

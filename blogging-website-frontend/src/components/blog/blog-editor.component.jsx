@@ -228,7 +228,7 @@ const BlogEditor = () => {
         </p>
 
         <div className="flex gap-4 ml-auto">
-          <button onClick={handlePublish} className="btn-dark py-2">
+          <button onClick={handlePublish} className="btn-primary py-2">
             Publish
           </button>
 
@@ -271,7 +271,7 @@ const BlogEditor = () => {
 
             <hr className="w-full opacity-10 my-5" />
 
-            <div className="font-gelasio" id="textEditor"></div>
+            <div className="font-sans" id="textEditor"></div>
           </div>
         </section>
       </AnimationWrapper>

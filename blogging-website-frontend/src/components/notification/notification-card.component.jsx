@@ -180,7 +180,7 @@ const NotificationCard = ({ data, index, notificationState }) => {
       </div>
 
       {/* Nếu không phải like thì hiển thị phần nội dung comment chính */}
-      {type !== "like" ? <p className="ml-8 pl-5 font-gelasio text-xl my-5">{commentBlog}</p> : ""}
+      {type !== "like" ? <p className="ml-8 pl-5 font-sans text-xl my-5">{commentBlog}</p> : ""}
 
       <div className="ml-8 pl-5 mt-4 text-dark-grey flex gap-8">
         {/* Thời gian tạo notification (đã format) */}
@@ -195,7 +195,7 @@ const NotificationCard = ({ data, index, notificationState }) => {
                 onClick={handleReplies}
                 className={
                   "hover:text-black p-2 rounded-md mr-2 " +
-                  (theme === "dark" ? "hover:bg-slate-600" : " ")
+                  (theme === "dark" ? "hover:bg-lavender" : " ")
                 }
               >
                 Reply
@@ -274,7 +274,7 @@ const NotificationCard = ({ data, index, notificationState }) => {
             </div>
           </div>
 
-          <p className="ml-14 text-xl font-gelasio my-2">{reply.comment}</p>
+          <p className="ml-14 text-xl font-sans my-2">{reply.comment}</p>
 
           {/* Chỉ chủ reply mới thấy nút Delete reply */}
           {isOwnerOfReply && (
@@ -282,7 +282,7 @@ const NotificationCard = ({ data, index, notificationState }) => {
               onClick={(event) => handleDelete(reply._id, "reply", event.currentTarget)}
               className={
                 "text-dark-grey p-2 rounded-md hover:text-black ml-14 mt-2 " +
-                (theme === "dark" ? "hover:bg-slate-600" : " ")
+                (theme === "dark" ? "hover:bg-lavender" : " ")
               }
             >
               Delete

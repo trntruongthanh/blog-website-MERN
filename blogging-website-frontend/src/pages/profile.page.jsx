@@ -215,7 +215,7 @@ const ProfilePage = () => {
               {profileId === username ? (
                 <Link
                   to="/settings/edit-profile"
-                  className={"btn-light rounded-md hover:bg-lavender " + (theme === "dark" ? "hover:bg-slate-700" : "")}
+                  className={"btn-light hover:bg-lavender " + (theme === "dark" ? "hover:bg-lavender" : "")}
                 >
                   Edit Profile
                 </Link>
@@ -236,16 +236,18 @@ const ProfilePage = () => {
                 {blogs === null ? (
                   <BlogListSkeleton />
                 ) : blogs.results.length ? (
-                  blogs.results.map((blog, index) => {
-                    return (
-                      <AnimationWrapper
-                        transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
-                        key={index}
-                      >
-                        <BlogPostCard data={blog} />
-                      </AnimationWrapper>
-                    );
-                  })
+                  <div className="blog-grid">
+                    {blogs.results.map((blog, index) => {
+                      return (
+                        <AnimationWrapper
+                          transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
+                          key={index}
+                        >
+                          <BlogPostCard data={blog} />
+                        </AnimationWrapper>
+                      );
+                    })}
+                  </div>
                 ) : (
                   <NoDataMessage message="No blogs published" />
                 )}

@@ -131,7 +131,7 @@ const BlogInteraction = () => {
                 theme === "dark" && "hover:bg-rose-400/30"
               )}
             >
-              <LikedIcon className="text-red w-4 h-4 " />
+              <LikedIcon className="text-accent w-4 h-4 " />
             </Button>
           ) : (
             <Button
@@ -139,7 +139,7 @@ const BlogInteraction = () => {
               aria-label="Like"
               className={clsx(
                 "hover:bg-pink-pastel bg-grey/80 gap-1 w-10 h-10 rounded-full flex items-center justify-center",
-                theme === "dark" && "hover:bg-slate-700 bg-slate-500/15"
+                theme === "dark" && "hover:bg-lavender bg-grey"
               )}
             >
               <LikeIcon className="text-dark-grey w-4 h-4" />
@@ -153,7 +153,7 @@ const BlogInteraction = () => {
             aria-label="Comments"
             className={clsx(
               "w-10 h-10 bg-grey/80 rounded-full flex items-center justify-center",
-              theme === "dark" && "hover:bg-slate-600 bg-slate-500/15"
+              theme === "dark" && "hover:bg-lavender bg-grey"
             )}
           >
             <CommentIcon className="text-dark-grey w-4 h-4 " />
@@ -166,8 +166,8 @@ const BlogInteraction = () => {
           {username === author_username ? (
             <Link
               className={clsx(
-                "underline hover:text-purple",
-                theme === "dark" && "hover:text-slate-400"
+                "underline hover:text-primary",
+                theme === "dark" && "hover:text-primary"
               )}
               to={`/editor/${blog_id}`}
             >

@@ -168,7 +168,7 @@ const HomePage = () => {
     <Button
       onClick={() => loadBlogByCategory(category)}
       key={category}
-      className={clsx("tag", pageState === category && "!bg-black text-white")}
+      className={clsx("tag", pageState === category && "!bg-primary text-white")}
     >
       {category}
     </Button>
@@ -192,19 +192,24 @@ const HomePage = () => {
               {blogs === null ? (
                 loadError ? <ErrorMessage onRetry={loadPage} /> : <BlogListSkeleton />
               ) : blogs.results.length ? (
-                blogs.results.map((blog, index) => {
-                  return (
-                    <AnimationWrapper
-                      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
-                      key={index}
-                    >
-                      <BlogPostCard
-                        data={blog}
-                        featured={pageState === "home" && index === 0 && !!blog.banner}
-                      />
-                    </AnimationWrapper>
-                  );
-                })
+                <div className="blog-grid">
+                  {blogs.results.map((blog, index) => {
+                    const featured = pageState === "home" && index === 0;
+
+                    return (
+                      <AnimationWrapper
+                        className={featured ? "lg:col-span-2" : ""}
+                        transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
+                        key={index}
+                      >
+                        <BlogPostCard
+                          data={blog}
+                          featured={featured}
+                        />
+                      </AnimationWrapper>
+                    );
+                  })}
+                </div>
               ) : (
                 <NoDataMessage message="No blogs published" />
               )}
@@ -238,8 +243,8 @@ const HomePage = () => {
         </div>
 
         {/* filters and trending blogs */}
-        <div className="w-[280px] lg:w-[340px] shrink-0 border-l border-grey pl-8 pt-3 max-md:hidden">
-          <div className="flex flex-col gap-10 sticky top-[104px]">
+        <div className="w-[260px] lg:w-[320px] shrink-0 pt-3 max-md:hidden">
+          <div className="flex flex-col gap-8 sticky top-[104px]">
             <div>
               <h1 className="font-semibold text-xl mb-5">Stories from all interests</h1>
 
@@ -247,9 +252,9 @@ const HomePage = () => {
             </div>
 
             {/* trending Grow up  */}
-            <div>
+            <div className="bg-grey/70 rounded-2xl p-5 lg:p-6 pb-0 lg:pb-0">
               <h1 className="flex font-semibold text-xl mb-6">
-                Trending <ArrowUpIcon className="ml-1" />{" "}
+                Trending <ArrowUpIcon className="ml-1.5 text-accent" />{" "}
               </h1>
 
               <>

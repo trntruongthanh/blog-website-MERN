@@ -185,7 +185,7 @@ const SideNav = () => {
 
             <hr
               ref={activeTabLine}
-              className="absolute bottom-0 h-[2px] bg-black transition-all duration-300"
+              className="absolute bottom-0 h-[3px] rounded-full bg-primary border-0 transition-all duration-300"
             />
           </div>
 
@@ -226,7 +226,7 @@ const SideNav = () => {
             <NavLink
               to="/dashboard/blogs"
               onClick={(event) => setPageState(event.target.innerText)}
-              className={theme === "light" ? "sidebar-link" : "sidebar-link-dark"}
+              className="sidebar-link"
             >
               <BlogIcon />
               Blogs
@@ -235,12 +235,12 @@ const SideNav = () => {
             <NavLink
               to="/dashboard/notifications"
               onClick={(event) => setPageState(event.target.innerText)}
-              className={theme === "light" ? "sidebar-link" : "sidebar-link-dark"}
+              className="sidebar-link"
             >
               <div className="relative">
                 <BellIcon />
                 {new_notification_available && (
-                  <span className="bg-red w-2 h-2 rounded-full absolute z-10 top-0 right-0"></span>
+                  <span className="bg-accent w-2 h-2 rounded-full absolute z-10 top-0 right-0"></span>
                 )}
               </div>
               Notification
@@ -250,7 +250,7 @@ const SideNav = () => {
               <NavLink
                 to="/editor"
                 onClick={(event) => setPageState(event.target.innerText)}
-                className={theme === "light" ? "sidebar-link" : "sidebar-link-dark"}
+                className="sidebar-link"
               >
                 <FileEditIcon />
                 Write
@@ -264,7 +264,7 @@ const SideNav = () => {
             <NavLink
               to="/settings/edit-profile"
               onClick={(event) => setPageState(event.target.innerText)}
-              className={theme === "light" ? "sidebar-link" : "sidebar-link-dark"}
+              className="sidebar-link"
             >
               <UserIcon />
               Editor Profile
@@ -273,7 +273,7 @@ const SideNav = () => {
             <NavLink
               to="/settings/change-password"
               onClick={(event) => setPageState(event.target.innerText)}
-              className={theme === "light" ? "sidebar-link" : "sidebar-link-dark"}
+              className="sidebar-link"
             >
               <PasswordIcon />
               Change Password
