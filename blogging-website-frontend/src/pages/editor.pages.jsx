@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 import { UserContext } from "../App";
@@ -6,6 +6,13 @@ import { Navigate, useParams } from "react-router-dom";
 import BlogEditor from "../components/blog/blog-editor.component";
 import PublishForm from "../components/publish-form.component";
 import Loader from "../components/loader.component";
+import ErrorMessage from "../components/error-message.component";
+import {
+  getSnapshot,
+  readLocalDraft,
+  removeLocalDraft,
+  writeLocalDraft,
+} from "../common/local-draft";
 
 const blogStructure = {
   title: "",
@@ -51,8 +58,91 @@ const Editor = () => {
   const [loading, setLoading] = useState(true);
 
   let {
-    userAuth: { access_token, isAdmin },
+    userAuth: { access_token, isAdmin, username },
   } = useContext(UserContext);
+
+  // ============================ Tự lưu bài đang viết ============================
+
+  const [loadError, setLoadError] = useState(false);
+  const [savedAt, setSavedAt] = useState(null); // thời điểm lưu tạm gần nhất
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [restoredAt, setRestoredAt] = useState(null); // khác null: đang mở lại bản lưu tạm
+  const [editorKey, setEditorKey] = useState(0); // đổi key để dựng lại editor với nội dung khác
+
+  const original = useRef(blogStructure); // bài lúc mới mở (từ server hoặc trống)
+  const pendingSave = useRef(null); // hàm lưu đang chờ, để chạy ngay khi người dùng rời trang
+  const finished = useRef(false); // đã đăng / lưu nháp lên server thì ngừng lưu tạm
+
+  // Mở bài: nếu có bản lưu tạm khác với bài gốc thì dùng bản đó
+  const openBlog = (source) => {
+    original.current = source;
+
+    const draft = readLocalDraft(username, blog_id);
+
+    if (draft && getSnapshot(draft.blog) !== getSnapshot(source)) {
+      setBlog({ ...source, ...draft.blog });
+      setRestoredAt(draft.savedAt);
+      setSavedAt(draft.savedAt);
+    } else {
+      setBlog(source);
+    }
+
+    setLoading(false);
+  };
+
+  const discardLocalDraft = () => {
+    pendingSave.current = null;
+    removeLocalDraft(username, blog_id);
+
+    setBlog(original.current);
+    setRestoredAt(null);
+    setSavedAt(null);
+    setTextEditor({ isReady: false });
+    setEditorKey((key) => key + 1);
+  };
+
+  // Gọi sau khi server đã lưu bài thành công
+  const finishEditing = () => {
+    finished.current = true;
+    pendingSave.current = null;
+    removeLocalDraft(username, blog_id);
+  };
+
+  useEffect(() => {
+    if (loading || loadError || finished.current) return;
+
+    if (getSnapshot(blog) === getSnapshot(original.current)) {
+      pendingSave.current = null;
+      removeLocalDraft(username, blog_id);
+      setSavedAt(null);
+      return;
+    }
+
+    pendingSave.current = () => {
+      pendingSave.current = null;
+
+      const time = writeLocalDraft(username, blog_id, blog);
+
+      setSaveFailed(!time);
+      if (time) setSavedAt(time);
+    };
+
+    const timer = setTimeout(() => pendingSave.current?.(), 500);
+
+    return () => clearTimeout(timer);
+  }, [blog, loading]);
+
+  // Rời trang khi chưa kịp lưu → lưu ngay
+  useEffect(() => {
+    const flush = () => pendingSave.current?.();
+
+    window.addEventListener("pagehide", flush);
+
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
 
   //========================================================================================
 
@@ -68,11 +158,10 @@ const Editor = () => {
   /*
     draft = true trong req.body có nghĩa là người dùng (ở phía client) đang yêu cầu lấy dữ liệu của blog dạng "bản nháp" để tiếp tục chỉnh sửa.
   */
-  useEffect(() => {
-    const fetchBlog = async () => {
+  const fetchBlog = async () => {
       try {
         if (!blog_id) {
-          return setLoading(false);
+          return openBlog(blogStructure);
         }
 
         const {
@@ -83,17 +172,25 @@ const Editor = () => {
           mode: "edit",
         });
 
-        setBlog(blog);
-        setLoading(false);
+        if (!blog) throw new Error("Blog not found");
+
+        openBlog(blog);
       } catch (error) {
         console.log(error);
-        setBlog(null);
+        setLoadError(true);
         setLoading(false);
       }
     };
 
-    fetchBlog();
+  useEffect(() => {
+    if (access_token && isAdmin) fetchBlog();
   }, []);
+
+  const retryLoading = () => {
+    setLoadError(false);
+    setLoading(true);
+    fetchBlog();
+  };
 
   //=======================================================================================
 
@@ -105,6 +202,11 @@ const Editor = () => {
     setTextEditor,
     blog,
     setBlog,
+    savedAt,
+    saveFailed,
+    restoredAt,
+    discardLocalDraft,
+    finishEditing,
   };
 
   /*
@@ -120,14 +222,18 @@ const Editor = () => {
 
   return (
     <EditorContext.Provider value={value}>
-      {!isAdmin ? (
-        <Navigate to="/404" />
-      ) : access_token === null ? (
+      {!access_token ? (
         <Navigate to="/signin" />
+      ) : !isAdmin ? (
+        <Navigate to="/404" />
       ) : loading ? (
         <Loader />
+      ) : loadError ? (
+        <section>
+          <ErrorMessage message="Could not load this post." onRetry={retryLoading} />
+        </section>
       ) : editorState === "editor" ? (
-        <BlogEditor />
+        <BlogEditor key={editorKey} />
       ) : (
         <PublishForm />
       )}
@@ -171,4 +277,11 @@ const Editor = () => {
   // );
 };
 
-export default Editor;
+// key theo blog_id: chuyển sang bài khác thì bắt đầu lại từ đầu, không lẫn nội dung giữa hai bài
+const EditorPage = () => {
+  const { blog_id } = useParams();
+
+  return <Editor key={blog_id || "new"} />;
+};
+
+export default EditorPage;

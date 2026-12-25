@@ -16,7 +16,18 @@ import { UserContext } from "@/App";
 import { tools } from "../tools.component";
 
 const BlogEditor = () => {
-  const { setEditorState, blog, setBlog, textEditor, setTextEditor } = useContext(EditorContext);
+  const {
+    setEditorState,
+    blog,
+    setBlog,
+    textEditor,
+    setTextEditor,
+    savedAt,
+    saveFailed,
+    restoredAt,
+    discardLocalDraft,
+    finishEditing,
+  } = useContext(EditorContext);
 
   const { title, banner, content, tags, des } = blog;
 
@@ -37,6 +48,7 @@ const BlogEditor = () => {
     Khi EditorJS hoàn tất việc khởi tạo, Promise này sẽ resolve (hoàn thành). Nếu có lỗi trong quá trình khởi tạo, nó sẽ reject (thất bại).
   */
   useEffect(() => {
+    let isActive = true; // false khi editor này đã bị gỡ, để bỏ qua kết quả lưu đến muộn
     let editorInstance; // Khai báo biến cục bộ để lưu instance của EditorJS
 
     // Nếu editor chưa tồn tại hoặc chưa sẵn sàng => khởi tạo mới
@@ -46,6 +58,15 @@ const BlogEditor = () => {
         data: Array.isArray(content) ? content[0] : content, // Dữ liệu hiện tại của blog (dùng cho khi edit lại)
         tools: tools, // Bộ công cụ được cấu hình (Header, List, Quote, v.v...)
         placeholder: "Let's write an awesome story",
+        // Đưa nội dung đang gõ vào state để trang Editor tự lưu tạm
+        onChange: async (api) => {
+          try {
+            const content = await api.saver.save();
+            if (isActive) setBlog((prev) => ({ ...prev, content }));
+          } catch (error) {
+            if (isActive) console.error("Autosave failed:", error);
+          }
+        },
       });
 
       // Lưu instance mới vào context để dùng sau này
@@ -53,6 +74,8 @@ const BlogEditor = () => {
     }
 
     return () => {
+      isActive = false;
+
       // Nếu editorInstance tồn tại và có hàm destroy
       if (editorInstance && editorInstance.destroy) {
         // Đợi editor sẵn sàng rồi mới destroy (tránh lỗi)
@@ -97,7 +120,8 @@ const BlogEditor = () => {
       toast.dismiss(loadingToast);
       toast.success("Uploaded Successfully! 🎉");
 
-      setBlog({ ...blog, banner: imageUrl });
+      // Dùng prev vì người dùng có thể gõ tiếp trong lúc ảnh đang tải lên
+      setBlog((prev) => ({ ...prev, banner: imageUrl }));
     } catch (error) {
       console.error("Upload failed:", error);
 
@@ -120,7 +144,9 @@ const BlogEditor = () => {
     input.style.height = "auto";
     input.style.height = input.scrollHeight + "px";
 
-    setBlog({ ...blog, title: input.value });
+    const title = input.value;
+
+    setBlog((prev) => ({ ...prev, title }));
   };
 
   //=============================================================================================
@@ -152,7 +178,7 @@ const BlogEditor = () => {
       const content = await textEditor.save(); // Lấy nội dung hiện tại từ editor
 
       if (content.blocks.length) {
-        setBlog({ ...blog, content: content });
+        setBlog((prev) => ({ ...prev, content }));
         setEditorState("publish");
       } else {
         toast.error("Write something in your blog to publish it.");
@@ -203,6 +229,7 @@ const BlogEditor = () => {
       event.target.classList.remove("disable");
       toast.dismiss(loadingToast);
       toast.success("Saved 👌");
+      finishEditing();
 
       setTimeout(() => {
         navigate("/dashboard/blogs?tab=draft");
@@ -217,6 +244,13 @@ const BlogEditor = () => {
 
   //=====================================================================================
 
+  const formatTime = (time) =>
+    new Date(time).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  const saveStatus = saveFailed
+    ? "Autosave is off: this browser can't store the draft"
+    : savedAt && `Autosaved on this device · ${formatTime(savedAt)}`;
+
   return (
     <>
       <nav className="navbar">
@@ -224,9 +258,10 @@ const BlogEditor = () => {
           <Logo nameClassName="max-sm:hidden" />
         </Link>
 
-        <p className="max-md:hidden text-black line-clamp-1 w-full">
-          {title.length ? title : "New Blog"}
-        </p>
+        <div className="max-md:hidden w-full min-w-0">
+          <p className="text-black line-clamp-1">{title.length ? title : "New Blog"}</p>
+          {saveStatus && <p className="text-[13px] text-dark-grey line-clamp-1">{saveStatus}</p>}
+        </div>
 
         <div className="flex gap-4 ml-auto">
           <button onClick={handlePublish} className="btn-primary py-2">
@@ -244,6 +279,28 @@ const BlogEditor = () => {
       <AnimationWrapper>
         <section>
           <div className="mx-auto max-w-[900px] w-full">
+            {saveStatus && <p className="md:hidden text-[13px] text-dark-grey mb-3">{saveStatus}</p>}
+
+            {restoredAt && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl bg-tint-blue px-4 py-3 mb-4"
+              >
+                <p className="text-ink-blue">
+                  Restored your unsaved changes from {formatTime(restoredAt)}.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm("Discard these unsaved changes? This can't be undone.")) discardLocalDraft();
+                  }}
+                  className="font-medium text-ink-blue underline underline-offset-4"
+                >
+                  Discard changes
+                </button>
+              </div>
+            )}
+
             <div className="relative aspect-video hover:opacity-80 bg-white border-4 border-grey ">
               <label htmlFor="uploadBanner">
                 <img

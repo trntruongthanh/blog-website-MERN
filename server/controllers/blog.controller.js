@@ -235,7 +235,7 @@ export const createBlog = async (req, res) => {
     try {
       await Blog.findOneAndUpdate(
         { blog_id },
-        { title, des, banner, content, draft: draft ? draft : false }
+        { title, des, banner, content, tags, draft: draft ? draft : false }
       );
 
       return res.status(200).json({ id: blog_id });

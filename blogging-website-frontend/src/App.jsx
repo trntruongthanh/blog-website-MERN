@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useState } from "react";
 
 import { lookInSession } from "./common/session";
 
@@ -41,13 +41,12 @@ const App = () => {
     Mục đích của đoạn code này là:
     Giữ trạng thái đăng nhập của người dùng sau khi reload trang.
   */
-  const [userAuth, setUserAuth] = useState({});
+  // Đọc ngay từ lần render đầu. Nếu đọc trong useEffect, trang cần quyền admin sẽ tưởng chưa đăng nhập và chuyển sang 404 khi F5
+  const [userAuth, setUserAuth] = useState(() => {
+    const userInSession = lookInSession("user");
 
-  useEffect(() => {
-    let userInSession = lookInSession("user");
-
-    userInSession ? setUserAuth(JSON.parse(userInSession)) : setUserAuth({ access_token: null });
-  }, []);
+    return userInSession ? JSON.parse(userInSession) : { access_token: null };
+  });
 
   const value = {
     userAuth,

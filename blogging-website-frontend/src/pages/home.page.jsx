@@ -91,6 +91,7 @@ const HomePage = () => {
       const { data } = await axios.post(import.meta.env.VITE_SERVER_DOMAIN + "/search-blogs", {
         tag: pageState,
         page,
+        limit: 6,
       });
 
       let formattedData = await filterPaginationData({

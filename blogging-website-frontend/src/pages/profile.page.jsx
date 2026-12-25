@@ -97,7 +97,7 @@ const ProfilePage = () => {
 
       const { data } = await axios.post(
         import.meta.env.VITE_SERVER_DOMAIN + "/search-blogs",
-        { author: user_id, page }
+        { author: user_id, page, limit: 6 }
       );
 
       let formatedData = await filterPaginationData({

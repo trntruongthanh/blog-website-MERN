@@ -1,6 +1,7 @@
 import Img from "../rendering-content/img";
 import List from "../rendering-content/list";
 import Quote from "../rendering-content/quote";
+import Embed from "../rendering-content/embed";
 
 /*
   dangerouslySetInnerHTML là một thuộc tính đặc biệt trong React được dùng để nhúng trực tiếp HTML vào một phần tử 
@@ -45,6 +46,10 @@ const BlogContent = ({ block }) => {
 
   if (type === "list") {
     return <List items={data.items} style={data.style} />;
+  }
+
+  if (type === "embed") {
+    return <Embed data={data} />;
   }
 };
 

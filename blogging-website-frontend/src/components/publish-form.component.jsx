@@ -19,7 +19,7 @@ const PublishForm = () => {
 
   const { blog_id } = useParams();
 
-  const { setEditorState, blog, setBlog } = useContext(EditorContext);
+  const { setEditorState, blog, setBlog, finishEditing } = useContext(EditorContext);
   const { banner, title, tags, des, content } = blog;
 
   const { userAuth } = useContext(UserContext);
@@ -129,6 +129,7 @@ const PublishForm = () => {
       event.target.classList.remove("disable");
       toast.dismiss(loadingToast);
       toast.success("Published😊");
+      finishEditing();
 
       setTimeout(() => {
         navigate("/dashboard/blogs");
